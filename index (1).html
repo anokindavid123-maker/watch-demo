@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>watch demo</title>
+<meta name="claude:search" content="Поисковая система watch demo в строгом чёрно-белом оформлении: логотип и поисковая строка с жёсткой тенью, вкладки результатов, подсветка найденных слов. Ищет по своему индексу и открывает более 50 независимых поисковиков и сервисов без Google и Яндекса (картинки, видео, карты, код, наука, покупки). Понимает быстрые команды вроде !br и !w и может ответить на вопрос через Claude. Светлая и тёмная темы.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#555;--line:#000;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#000;--ink:#fff;--muted:#aaa;--line:#fff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--surface:#000;--ink:#fff;--muted:#aaa;--line:#fff;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box;border-radius:0!important}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;justify-content:flex-end;padding:12px 16px}
+.top nav{display:flex;gap:6px}
+.lnk{border:0;background:none;padding:6px 10px;font-weight:700}
+.lnk:hover{background:var(--ink);color:var(--bg)}
+.wrap{flex:1;width:100%;max-width:860px;margin:0 auto;padding:0 16px 48px}
+.home{padding-top:12vh;text-align:center}
+.results-mode .home{padding-top:12px;display:flex;align-items:center;gap:20px;text-align:left}
+.results-mode .top{display:none}
+.logo{margin:0 0 22px;font-size:clamp(44px,12vw,72px);font-weight:900;letter-spacing:-.07em;line-height:1;cursor:pointer}
+.results-mode .logo{font-size:30px;margin:0;white-space:nowrap}
+.box{position:relative;width:100%;max-width:620px;margin:0 auto}
+.results-mode .box{margin:0;flex:1;max-width:none}
+.bar{display:flex;align-items:center;border:3px solid var(--ink);background:var(--surface);box-shadow:6px 6px 0 var(--ink);padding-left:12px}
+.bar:focus-within{box-shadow:2px 2px 0 var(--ink);transform:translate(4px,4px)}
+.ico-l{width:20px;height:20px;fill:var(--ink);flex:none}
+.results-mode .ico-l{display:none}
+.bar input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:18px;padding:12px;-webkit-appearance:none;appearance:none}
+.bar input::-webkit-search-cancel-button{display:none}
+#clr{display:none;border:0;background:none;font-size:26px;line-height:1;padding:0 10px}
+#q:not(:placeholder-shown)~#clr{display:block}
+#go{display:none;border:0;background:var(--ink);padding:0 14px;align-self:stretch;align-items:center}
+#go svg{width:24px;height:24px;fill:var(--bg)}
+.results-mode #go{display:flex}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:10px;background:var(--surface);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);z-index:5;text-align:left;display:none}
+.sug div{padding:9px 16px;cursor:pointer}
+.sug div:hover,.sug div.on{background:var(--ink);color:var(--bg)}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.btns button{border:3px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;padding:9px 20px}
+.btns button+button{background:var(--bg);color:var(--ink)}
+.btns button:hover{box-shadow:4px 4px 0 var(--muted)}
+.results-mode .btns{display:none}
+.hint{color:var(--muted);margin-top:28px;font-size:14px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{border:2px solid var(--ink);background:var(--surface);padding:5px 14px;font-size:14px;font-weight:600}
+.chip:hover{background:var(--ink);color:var(--bg)}
+.results-mode .hint,.results-mode .chips{display:none}
+#res{display:none}
+.results-mode #res{display:block}
+.tabs{display:flex;overflow-x:auto;border:3px solid var(--ink);margin:14px 0 0}
+.tabs button{flex:none;border:0;border-right:2px solid var(--ink);background:var(--bg);font-weight:700;padding:10px 16px}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.stat{border-bottom:3px solid var(--ink);padding-bottom:8px;margin:16px 0 18px}
+.r{max-width:700px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--muted)}
+.src{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.fav{flex:none;width:24px;height:24px;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink)}
+.sn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r a{display:inline-block;font-size:20px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;margin:4px 0 2px}
+.r p{margin:0}
+mark{background:var(--ink);color:var(--bg);padding:0 2px}
+.empty{max-width:700px;border:2px dashed var(--ink);padding:16px}
+.ext{margin:6px 0 22px;color:var(--muted)}
+.ext a{color:var(--ink);margin-right:14px;font-weight:700}
+.ai{max-width:700px;border:3px solid var(--ink);padding:16px;margin:18px 0}
+.ai h2{font-size:16px;margin:0 0 10px}
+.ai button{border:0;background:var(--ink);color:var(--bg);font-weight:800;padding:8px 16px}
+.ai button:disabled{opacity:.5}
+#ai{white-space:pre-wrap;margin-top:12px}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.lead{margin:16px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:18px 0}
+.eng{display:block;border:2px solid var(--ink);padding:14px;color:var(--ink);text-decoration:none;font-weight:800;font-size:17px}
+.eng:hover{background:var(--ink);color:var(--bg)}
+.eng small{display:block;font-weight:400;font-size:12px;opacity:.75;margin-top:2px;overflow-wrap:anywhere}
+details{max-width:700px;margin-top:36px;border-top:3px solid var(--ink);padding-top:16px}
+summary{cursor:pointer;font-weight:700}
+details input,details textarea{width:100%;margin-top:10px;padding:10px 12px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font:inherit}
+details textarea{min-height:90px}
+details button{margin-top:10px;border:0;background:var(--ink);color:var(--bg);font-weight:800;padding:10px 18px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;border-top:3px solid var(--ink);padding:14px 16px}
+.foot nav{display:flex;gap:16px}
+.foot .lnk{padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (max-width:600px){.results-mode .home{flex-direction:column;align-items:stretch;gap:10px}.results-mode .logo{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="top"><nav><button class="lnk" data-go="Картинки">Картинки</button><button class="lnk" data-go="Видео">Видео</button><button class="lnk" data-go="Карты">Карты</button></nav></header>
+<main class="wrap" id="app">
+  <div class="home">
+    <h1 class="logo" id="logo" aria-label="watch demo"><span class="cb">w</span><span class="cr">a</span><span class="cy">t</span><span class="cb">c</span><span class="cg">h</span> <span class="cr">d</span><span class="cb">e</span><span class="cy">m</span><span class="cg">o</span></h1>
+    <div class="box">
+      <div class="bar"><svg class="ico-l" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input id="q" type="search" autocomplete="off" placeholder="Поиск" aria-label="Поисковый запрос"><button id="clr" aria-label="Очистить">×</button><button id="go" aria-label="Найти"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button></div>
+      <div class="sug" id="sug"></div>
+      <div class="btns"><button id="go2">Поиск</button><button id="lucky">Мне повезёт!</button></div>
+    </div>
+  </div>
+  <div class="hint">Индекс: <span id="cnt"></span> страниц · ещё <span id="svc"></span> сервисов во вкладках · быстрый переход: !br кошки, !mj музыка, !w Абай</div>
+  <div class="chips" id="chips"></div>
+  <div id="res"></div>
+  <details id="addbox">
+    <summary>Добавить страницу в индекс</summary>
+    <input id="nt" placeholder="Заголовок">
+    <input id="nu" placeholder="Ссылка (необязательно)">
+    <textarea id="nx" placeholder="Текст страницы"></textarea>
+    <button id="add">Проиндексировать</button>
+    <div class="note" id="addnote">Свои страницы сохраняются в этом браузере.</div>
+  </details>
+</main>
+<footer class="foot"><span>watch demo — демо-версия поисковой системы</span><nav><button class="lnk" id="addlink">Добавить страницу</button><button class="lnk" id="theme">Тема</button></nav></footer>
+<script>
+var BASE=[
+["Астана","https://ru.wikipedia.org/wiki/Астана","Астана — столица Казахстана, расположена на реке Ишим в степной зоне. Город стал столицей в 1997 году, в 2019 году носил название Нур-Султан. Здесь находятся Байтерек, Хан Шатыр и комплекс EXPO. Зимой температура может опускаться ниже минус тридцати градусов."],
+["Алматы","https://ru.wikipedia.org/wiki/Алматы","Алматы — крупнейший город Казахстана у подножия Заилийского Алатау. Бывшая столица страны, культурный и финансовый центр. Рядом находятся горнолыжный курорт Шымбулак и каток Медеу."],
+["Казахстан","https://ru.wikipedia.org/wiki/Казахстан","Казахстан — государство в Центральной Азии, девятая по площади страна мира. Население говорит на казахском и русском языках. Экономика опирается на нефть, газ, уран и зерно. Космодром Байконур расположен в этой стране."],
+["Байконур","https://ru.wikipedia.org/wiki/Байконур_(космодром)","Байконур — первый и крупнейший космодром мира. Отсюда в 1957 году запустили первый искусственный спутник, а в 1961 году стартовал Юрий Гагарин. Сегодня запускаются ракеты Союз и Протон."],
+["Поисковая система","https://ru.wikipedia.org/wiki/Поисковая_система","Поисковая система — программа, которая находит информацию в сети по запросу пользователя. Работа состоит из обхода страниц поисковым роботом, построения индекса и ранжирования результатов. Известные примеры: Google, Яндекс, Bing."],
+["Обратный индекс","https://ru.wikipedia.org/wiki/Инвертированный_индекс","Обратный индекс хранит для каждого слова список документов, где оно встречается. Благодаря этому поиск по миллиардам страниц занимает доли секунды. Индекс — основа любой поисковой системы."],
+["TF-IDF","https://ru.wikipedia.org/wiki/TF-IDF","TF-IDF — статистическая мера важности слова в документе. Частота слова в тексте умножается на редкость слова во всей коллекции. Редкие слова получают больший вес, а частые вроде предлогов почти не влияют на ранжирование."],
+["PageRank","https://ru.wikipedia.org/wiki/PageRank","PageRank — алгоритм Google, оценивающий важность страницы по ссылкам на неё. Страница, на которую ссылаются авторитетные сайты, получает более высокий вес в выдаче. Алгоритм придумали Ларри Пейдж и Сергей Брин."],
+["Python","https://ru.wikipedia.org/wiki/Python","Python — высокоуровневый язык программирования с простым синтаксисом. Применяется в веб-разработке, анализе данных, машинном обучении и автоматизации. Язык создал Гвидо ван Россум."],
+["JavaScript","https://ru.wikipedia.org/wiki/JavaScript","JavaScript — язык программирования браузеров, позволяющий делать страницы интерактивными. Через Node.js его используют и на сервере. Это один из самых популярных языков в мире."],
+["Нейронные сети","https://ru.wikipedia.org/wiki/Искусственная_нейронная_сеть","Искусственная нейронная сеть — математическая модель, вдохновлённая устройством мозга. Состоит из слоёв нейронов и обучается на данных. Большие языковые модели, такие как Claude, построены на архитектуре трансформер."],
+["Машинное обучение","https://ru.wikipedia.org/wiki/Машинное_обучение","Машинное обучение — раздел искусственного интеллекта, в котором алгоритмы учатся на данных без явного программирования правил. Бывает обучение с учителем, без учителя и с подкреплением."],
+["Чёрная дыра","https://ru.wikipedia.org/wiki/Чёрная_дыра","Чёрная дыра — область пространства с настолько сильной гравитацией, что даже свет не может её покинуть. Границу называют горизонтом событий. Первое изображение чёрной дыры получено в 2019 году."],
+["Солнечная система","https://ru.wikipedia.org/wiki/Солнечная_система","Солнечная система включает Солнце и восемь планет: Меркурий, Венеру, Землю, Марс, Юпитер, Сатурн, Уран и Нептун. Между Марсом и Юпитером расположен пояс астероидов."],
+["Плов","https://ru.wikipedia.org/wiki/Плов","Плов — блюдо из риса, мяса, моркови и лука, приготовленное в казане. Популярен в Центральной Азии. Секрет вкусного плова — правильный зирвак и рис, который не слипается."],
+["Бешбармак","https://ru.wikipedia.org/wiki/Бешбармак","Бешбармак — традиционное казахское блюдо из варёного мяса и тонких пластин теста с луковым соусом. Название переводится как «пять пальцев», потому что его раньше ели руками."],
+["Фотосинтез","https://ru.wikipedia.org/wiki/Фотосинтез","Фотосинтез — процесс, в котором растения превращают свет, воду и углекислый газ в глюкозу и кислород. Происходит в хлоропластах благодаря хлорофиллу."],
+["Интернет","https://ru.wikipedia.org/wiki/Интернет","Интернет — всемирная система объединённых компьютерных сетей. Предшественником был ARPANET. Всемирная паутина, созданная Тимом Бернерсом-Ли в 1989 году, сделала сеть доступной для всех."],
+["Шахматы","https://ru.wikipedia.org/wiki/Шахматы","Шахматы — настольная логическая игра для двух игроков на доске 8×8. В 1997 году компьютер Deep Blue обыграл чемпиона мира Гарри Каспарова. Сегодня сильнейшие движки превосходят любого человека."],
+["Абай Кунанбаев","https://ru.wikipedia.org/wiki/Абай_Кунанбаев","Абай Кунанбаев — казахский поэт, мыслитель и композитор XIX века, основоположник казахской письменной литературы. Главный труд — «Слова назидания» (Қара сөздер)."]
+];
+var DOCS=[],IDX={},DF={},AVG=0,N=0;
+function stem(w){return w.length>5?w.slice(0,w.length>7?6:5):w}
+function tok(s){return (s.toLowerCase().replace(/ё/g,"е").match(/[a-zа-я0-9\u0400-\u04ff-]+/g)||[]).filter(function(w){return w.length>1})}
+function build(){
+  IDX={};DF={};var tot=0;
+  DOCS.forEach(function(d,i){
+    var tt=tok(d[0]).map(stem),bt=tok(d[2]).map(stem),seen={};
+    d.len=bt.length;tot+=bt.length;
+    bt.forEach(function(w){var e=IDX[w]||(IDX[w]={});e[i]=e[i]||{b:0,t:0};e[i].b++;});
+    tt.forEach(function(w){var e=IDX[w]||(IDX[w]={});e[i]=e[i]||{b:0,t:0};e[i].t++;});
+  });
+  N=DOCS.length;AVG=tot/N||1;
+  for(var w in IDX)DF[w]=Object.keys(IDX[w]).length;
+  document.getElementById("cnt").textContent=N;
+}
+function search(q){
+  var ws=tok(q).map(stem),sc={};
+  ws.forEach(function(w){
+    var keys=IDX[w]?[w]:Object.keys(IDX).filter(function(k){return w.length>2&&k.indexOf(w)===0});
+    keys.forEach(function(k){
+      var idf=Math.log(1+N/(DF[k]||1));
+      for(var i in IDX[k]){
+        var e=IDX[k][i],tf=e.b/(e.b+1.2*(0.25+0.75*DOCS[i].len/AVG));
+        sc[i]=(sc[i]||0)+idf*(tf+e.t*1.5);
+      }
+    });
+  });
+  var qs=ws.join(" ");
+  return Object.keys(sc).map(function(i){
+    var s=sc[i],cov=ws.filter(function(w){return IDX[w]&&IDX[w][i]}).length/ws.length;
+    return {i:+i,s:s*(0.5+cov)}
+  }).sort(function(a,b){return b.s-a.s});
+}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function hl(text,ws){
+  var t=esc(text);
+  ws.forEach(function(w){
+    var re=new RegExp("([а-яёa-z0-9]*"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[а-яёa-z0-9]*)","gi");
+    t=t.replace(re,"<mark>$1</mark>");
+  });
+  return t.replace(/<\/mark>(\s*)<mark>/g,"$1");
+}
+function snippet(text,ws){
+  var parts=text.split(/(?<=[.!?])\s+/),best=0,bs=-1;
+  parts.forEach(function(p,i){var l=p.toLowerCase().replace(/ё/g,"е"),s=0;ws.forEach(function(w){if(l.indexOf(w)>=0)s++});if(s>bs){bs=s;best=i}});
+  var out=parts[best];if(parts[best+1]&&out.length<110)out+=" "+parts[best+1];
+  return out;
+}
+var $=function(id){return document.getElementById(id)};
+var CUR='',TAB='Всё',PEND='',SM=null,ctl=null;
+var SEC={
+'Интернет':'Brave|br|https://search.brave.com/search?q=%s;Mojeek|mj|https://www.mojeek.com/search?q=%s;Marginalia|mg|https://search.marginalia.nu/search?query=%s;DuckDuckGo|d|https://duckduckgo.com/?q=%s;Bing|b|https://www.bing.com/search?q=%s',
+'Картинки':'Bing Картинки|bi|https://www.bing.com/images/search?q=%s;Openverse|ov|https://openverse.org/search?q=%s;Wikimedia Commons|wc|https://commons.wikimedia.org/w/index.php?search=%s;Pinterest|pin|https://www.pinterest.com/search/pins/?q=%s;Unsplash||https://unsplash.com/s/photos/%s',
+'Видео':'Rutube|rt|https://rutube.ru/search/?query=%s;Vimeo||https://vimeo.com/search?q=%s;Dailymotion||https://www.dailymotion.com/search/%s;SepiaSearch||https://sepiasearch.org/search?search=%s;Twitch||https://www.twitch.tv/search?term=%s',
+'Карты':'OpenStreetMap|osm|https://www.openstreetmap.org/search?query=%s;2ГИС||https://2gis.ru/search/%s;Bing Карты||https://www.bing.com/maps?q=%s',
+'Новости':'Bing Новости||https://www.bing.com/news/search?q=%s;Reddit|r|https://www.reddit.com/search/?q=%s;Hacker News||https://hn.algolia.com/?q=%s;Lenta.ru||https://lenta.ru/search?query=%s',
+'Знания':'Википедия|w|https://ru.wikipedia.org/w/index.php?search=%s;Wikipedia EN|we|https://en.wikipedia.org/w/index.php?search=%s;Викисловарь|wt|https://ru.wiktionary.org/w/index.php?search=%s;Britannica||https://www.britannica.com/search?query=%s;Wolfram Alpha|wa|https://www.wolframalpha.com/input?i=%s;Грамота.ру||https://gramota.ru/poisk?query=%s&mode=all',
+'Код':'GitHub|gh|https://github.com/search?q=%s;Stack Overflow|so|https://stackoverflow.com/search?q=%s;MDN|mdn|https://developer.mozilla.org/ru/search?q=%s;npm||https://www.npmjs.com/search?q=%s;PyPI||https://pypi.org/search/?q=%s;Хабр|hb|https://habr.com/ru/search/?q=%s',
+'Наука':'КиберЛенинка||https://cyberleninka.ru/search?q=%s;arXiv|ax|https://arxiv.org/search/?query=%s&searchtype=all;PubMed|pm|https://pubmed.ncbi.nlm.nih.gov/?term=%s;Semantic Scholar||https://www.semanticscholar.org/search?q=%s',
+'Покупки':'AliExpress|ali|https://aliexpress.com/wholesale?SearchText=%s;Amazon|am|https://www.amazon.com/s?k=%s;eBay||https://www.ebay.com/sch/i.html?_nkw=%s;Ozon||https://www.ozon.ru/search/?text=%s;Wildberries||https://www.wildberries.ru/catalog/0/search.aspx?search=%s',
+'Музыка и книги':'Spotify|spo|https://open.spotify.com/search/%s;SoundCloud||https://soundcloud.com/search?q=%s;Bandcamp||https://bandcamp.com/search?q=%s;Genius||https://genius.com/search?q=%s;Литрес||https://www.litres.ru/search/?q=%s;Open Library||https://openlibrary.org/search?q=%s',
+'Перевод':'DeepL|tr|https://www.deepl.com/translator#auto/ru/%s;Linguee||https://www.linguee.com/russian-english/search?query=%s',
+'Соцсети':'X|x|https://x.com/search?q=%s;VK|vk|https://vk.com/search?c%5Bq%5D=%s;LinkedIn||https://www.linkedin.com/search/results/all/?keywords=%s;Facebook||https://www.facebook.com/search/top?q=%s'
+};
+var ALL=[],TABS=['Всё'].concat(Object.keys(SEC));
+Object.keys(SEC).forEach(function(s){SEC[s].split(';').forEach(function(r){var p=r.split('|');ALL.push({s:s,n:p[0],c:p[1],u:p[2]})})});
+$('svc').textContent=ALL.length;
+try{claude.use('sample').then(function(f){SM=f||null}).catch(function(){})}catch(_){}
+function go(u,q){return u.replace('%s',encodeURIComponent(q))}
+function bang(q){
+  if(q.charAt(0)!=='!')return false;
+  var i=q.indexOf(' ');if(i<2)return false;
+  var c=q.slice(1,i).toLowerCase(),rest=q.slice(i+1).trim(),it=ALL.filter(function(x){return x.c===c})[0];
+  if(!it||!rest)return false;
+  var u=go(it.u,rest),w=window.open(u,'_blank');
+  if(w){w.opener=null}else{document.body.classList.add('results-mode');$('res').innerHTML=`<div class='grid'><a class='eng' target='_blank' rel='noopener' href='${esc(u)}'>${it.n}<small>Нажмите, чтобы открыть</small></a></div>`}
+  return true;
+}
+function tabsHtml(){return `<div class='tabs' role='tablist'>`+TABS.map(function(n){return `<button role='tab' data-tab='${n}' aria-selected='${n===TAB}'>${n}</button>`}).join('')+`</div>`}
+function linksHtml(tab,q){
+  return `<p class='lead'>Результаты по запросу «${esc(q)}» откроются в новой вкладке.</p><div class='grid'>`+ALL.filter(function(x){return x.s===tab}).map(function(x){return `<a class='eng' target='_blank' rel='noopener' href='${esc(go(x.u,q))}'>${x.n}<small>${x.c?'!'+x.c+' запрос':new URL(x.u).hostname}</small></a>`}).join('')+`</div>`;
+}
+function quick(q){
+  return `<div class='ext'>Искать ещё в: `+['Brave','Mojeek','Marginalia','DuckDuckGo','Википедия'].map(function(n){var x=ALL.filter(function(a){return a.n===n})[0];return `<a target='_blank' rel='noopener' href='${esc(go(x.u,q))}'>${n}</a>`}).join('')+`</div>`;
+}
+function aiBox(){
+  if(!SM)return '';
+  return `<div class='ai'><h2>Ответ Claude</h2><button id='aib'>Спросить Claude</button><div id='ai'></div><div class='note'>Отвечает по своим знаниям и не заходит на сайты, поэтому за свежими данными идите во вкладки выше.</div></div>`;
+}
+async function ask(){
+  var out=$('ai'),b=$('aib');
+  if(!SM||!out)return;
+  b.disabled=true;out.textContent='Думаю…';
+  ctl=new AbortController();
+  try{
+    await SM('Ты встроенный ответчик поисковой системы «Око». Ответь по-русски, кратко и по делу (до 150 слов), простым текстом без Markdown. Ты не открываешь сайты и знаешь события только до даты обучения: если вопрос про новости, цены, погоду или другие свежие данные, прямо скажи об этом. Запрос пользователя: '+CUR,{modelTier:'quick',signal:ctl.signal,onText:function(r){out.textContent=r.text}});
+  }catch(e){
+    out.textContent=e.text||(e.code==='not_granted'?'Доступ к Claude не разрешён.':e.code==='rate_limited'?'Слишком много запросов, подождите минуту.':'Не удалось получить ответ.');
+  }
+  b.disabled=false;
+}
+$('res').addEventListener('click',function(e){
+  var t=e.target.closest('[data-tab]');
+  if(t){show(CUR,t.getAttribute('data-tab'));return}
+  if(e.target.id==='aib')ask();
+});
+function show(q,tab){
+  q=q.trim();if(!q)return;
+  if(bang(q))return;
+  CUR=q;TAB=tab||PEND||(document.body.classList.contains('results-mode')?TAB:'Всё');PEND='';
+  $("q").value=q;$("sug").style.display="none";
+  document.body.classList.add("results-mode");
+  var t0=performance.now(),r=search(q),ws=tok(q).map(function(w){return w.length>5?w.slice(0,w.length>7?6:5):w});
+  var ms=(performance.now()-t0).toFixed(1),h="";
+  h+='<div class="stat">Результатов: '+r.length+' ('+(ms/1000).toFixed(2).replace('.',',')+' сек.)</div>';
+  if(!r.length){
+    h+='<div class="empty">Ничего не найдено по запросу «'+esc(q)+'». Проверьте написание, попробуйте более общие слова или добавьте страницу в индекс внизу.</div>';
+  }
+  r.slice(0,10).forEach(function(x){
+    var d=DOCS[x.i],u=d[1]||'',host='локальная страница',path='';
+    try{var U=new URL(u);host=U.hostname.replace(/^www\./,'');path=decodeURIComponent(U.pathname).split('/').filter(Boolean).join(' › ')}catch(_){}
+    var lab=host.split('.');lab=lab.length>1?lab[lab.length-2]:lab[0];
+    h+='<div class="r"><div class="src"><span class="fav">'+esc(lab.charAt(0).toUpperCase())+'</span><span class="sn">'+esc(host)+(path?'<span class="bc"> › '+esc(path)+'</span>':'')+'</span></div>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">':'<a>')+hl(d[0],ws)+'</a><p>'+hl(snippet(d[2],ws),ws)+'</p></div>';
+  });
+  $('res').innerHTML=tabsHtml()+(TAB==='Всё'?aiBox()+h+quick(q):linksHtml(TAB,q));
+  try{location.hash="";}catch(_){}
+}
+function home(){document.body.classList.remove("results-mode");$("q").value="";$("res").innerHTML="";$("sug").style.display="none";$("q").focus()}
+var sel=-1;
+function suggest(){
+  var v=$("q").value.toLowerCase().trim(),box=$("sug");sel=-1;
+  if(!v){box.style.display="none";return}
+  var c=[];
+  DOCS.forEach(function(d){if(d[0].toLowerCase().indexOf(v)===0)c.push(d[0])});
+  if(c.length<5){
+    var last=v.split(/\s+/).pop();
+    Object.keys(IDX).filter(function(k){return last.length>1&&k.indexOf(stem(last))===0&&c.indexOf(k)<0}).slice(0,5-c.length).forEach(function(k){c.push(v.slice(0,v.length-last.length)+k)});
+  }
+  c=c.slice(0,6);
+  box.innerHTML=c.map(function(s){return '<div>'+esc(s)+'</div>'}).join("");
+  box.style.display=c.length?"block":"none";
+}
+$("sug").addEventListener("mousedown",function(e){if(e.target.tagName==="DIV"){e.preventDefault();show(e.target.textContent)}});
+$("q").addEventListener("input",suggest);
+$("q").addEventListener("keydown",function(e){
+  var items=$("sug").children;
+  if(e.key==="ArrowDown"&&items.length){e.preventDefault();sel=(sel+1)%items.length}
+  else if(e.key==="ArrowUp"&&items.length){e.preventDefault();sel=(sel-1+items.length)%items.length}
+  else if(e.key==="Enter"){show(sel>=0&&items[sel]?items[sel].textContent:$("q").value);return}
+  else if(e.key==="Escape"){$("sug").style.display="none";return}
+  else return;
+  for(var i=0;i<items.length;i++)items[i].className=i===sel?"on":"";
+  if(sel>=0)$("q").value=items[sel].textContent;
+});
+$("q").addEventListener("blur",function(){setTimeout(function(){$("sug").style.display="none"},120)});
+$("go").addEventListener("click",function(){show($("q").value)});
+$("logo").addEventListener("click",home);
+["Астана","как работает поисковая система","космодром","язык программирования","казахское блюдо","чёрная дыра"].forEach(function(s){
+  var b=document.createElement("button");b.className="chip";b.textContent=s;b.onclick=function(){show(s)};$("chips").appendChild(b);
+});
+var USER=[];
+try{USER=JSON.parse(localStorage.getItem("iskra-user")||"[]")}catch(_){USER=[]}
+DOCS=BASE.concat(USER);build();
+$("add").addEventListener("click",function(){
+  var t=$("nt").value.trim(),x=$("nx").value.trim(),u=$("nu").value.trim();
+  if(!t||x.length<20){$("addnote").textContent="Укажите заголовок и текст не короче 20 символов.";return}
+  var d=[t,u,x];USER.push(d);DOCS.push(d);build();
+  try{localStorage.setItem("iskra-user",JSON.stringify(USER))}catch(_){}
+  $("nt").value=$("nu").value=$("nx").value="";
+  $("addnote").textContent="Страница добавлена. Теперь её можно найти. Всего в индексе: "+N+".";
+});
+function lucky(){
+  var q=$('q').value.trim();if(!q)return;
+  var r=search(q)[0],d=r&&DOCS[r.i];
+  var u=d&&d[1]?d[1]:'https://search.brave.com/search?q='+encodeURIComponent(q);
+  var w=window.open(u,'_blank');if(w)w.opener=null;else show(q);
+}
+$('go2').addEventListener('click',function(){show($('q').value)});
+$('lucky').addEventListener('click',lucky);
+$('clr').addEventListener('click',function(){$('q').value='';$('sug').style.display='none';$('q').focus()});
+document.querySelector('.top').addEventListener('click',function(e){var t=e.target.getAttribute('data-go');if(!t)return;var q=$('q').value.trim();if(q)show(q,t);else{PEND=t;$('q').placeholder='Поиск: '+t.toLowerCase();$('q').focus()}});
+$('addlink').addEventListener('click',function(){var d=$('addbox');d.open=true;d.scrollIntoView({behavior:'smooth'})});
+$('theme').addEventListener('click',function(){var d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;d.dataset.theme=dark?'light':'dark'});
+$("q").focus();
+</script>
+</body>
+</html>
